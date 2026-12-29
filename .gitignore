@@ -1,5 +1,6 @@
 tools/
 backups/
+analysis/
 __pycache__/
 .venv/
 *.bin

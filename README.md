@@ -135,6 +135,43 @@
 4. 把 `firmware_2M.bin`（重命名自备份）和版本号交给 Linux 上的 Qoder：先检查固件布局（克隆 `dbrant/SL6801_player`，用 `tools/slfw.py info` 和 `tools/assets.py unpack` 在**副本**上解包预览，绝不先写机），确认屏幕分辨率与触摸驱动相关函数，再决定“只换皮肤资源”还是“注入自定义应用/界面”。
 5. 任何 `write_flash` 之前：先跑一遍备份恢复演练的准备工作（确认备份可完整读取校验），确保电量充足，写后工具会自动或手动 `check_flash` 校验，确认无误再断电重启。
 
+## 9. 2026-12-30 进展：本机固件已备份并完成初步分析（Linux 机）
+
+### 9.1 备份
+
+- 路径 `backups/20261230-001246/firmware_2M.bin`（2,097,152 字节），SHA256 `6d7dbf4f9174919292c40e1d34f901e6800103bd5c48c742e56109d386070895`（`sha256sum -c` 通过，`flash_id: 0x14851485`）。
+- 方式：**卡读模式** `./scripts/dump-readonly.sh --card-reader`（内部 `smtlink_dump --id 301a:2801 read_flash 0 2M`，约 2.5 秒）。连续两次独立读取逐字节一致。未做任何写操作；尚未进入过 bootloader 模式（301a:2800）。
+- 分析输出在 `analysis/firmware_2M-20261230-001310/`（`scripts/analyze-dump.sh <dump>` 一键重跑：`slfw.py info`、版本串、`/dev/*` 节点、`assets.py unpack`、`REPORT.txt`）。
+
+### 9.2 卡读模式在 Linux 上的坑（已解决）
+
+- 每次枚举出 `301a:2801` 后，Linux `usb-storage` 的分区探测会向卡尾发 `READ(10)`（LBA 0x1F3FFFFD），播放器挂死 15 秒后 USB 复位 → 约每 30 秒循环掉线。Windows 只读 MBR，不触发。
+- 主机侧修复（可逆）：`/etc/udev/rules.d/80-smtlink.rules`（与 `setup-linux.sh` 相同）+ `/etc/modprobe.d/smtlink-usb-storage.conf` 写入 `options usb-storage quirks=301a:2801:i`，重载 `usb_storage`（该设备被 usb-storage 忽略，不再生成 `/dev/sda`，节点权限 0666）。之后 `smtlink_dump --id 301a:2801` 直接可读，设备不再掉线。删除该 conf 并重载模块即可恢复原状。
+
+### 9.3 固件结构（`slfw.py info`，全部 CRC 校验通过）
+
+| 分区 | 偏移 | 大小 | 说明 |
+|---|---|---|---|
+| bootloader | 0x000000 | 0x60+0xc8ec | crc 0x759d —— 与 dbrant 原机**完全一致** |
+| 分区表 | 0x00d000 | - | HLKJ 头 `u32@0x20` 指向 |
+| FIRM | 0x00e000 | 0x1ea8f0 | RAM block 0x1000→0x804c00，entry 0x804c01（与原机同）；`.data` flash 0x39470-0x474a0 → 0x80cc40-0x81ac70 |
+| TONE | 0x1f9000 | 0x2038 | alarm1.mp3（7224 B，crc 与 dbrant 相同） |
+| PSMP | 0x1fc000 | 0x4000 | 设置区 |
+| 空闲 | — | **0** | 无空闲 4KB 扇区（仅 TONE 尾 0x1fb038 到 PSMP 之间 4040 B 未对齐空隙） |
+
+- **固件版本 `yp3_2.0.43`**（flash 0x503ff，全镜像唯一）：版本号与 dbrant 原机相同，但**应用区是不同构建**（FIRM 更大、`.data` 略不同、字符串表 318×6 而非 219×10）。bootloader 相同、TONE 相同。
+- **屏幕 240×320**：解出 12 张 LVGL 图，其中 2 张 240×320 全屏图（磁贴/应用网格风格主界面）、1 张 199×224 应用页、240×146 唱片图、154×32 `welcome`、5 张 51×51 彩色图标、30×18 `x`、24×24 刷新图标。（另有 1 张 cf=RAW 图被扫描器跳过）
+- 界面文本 **318 条 × 6 语言**（zh/de/en/fr/it/es）：音乐、电子书、视频、图片、录音机、收音机、闹钟、文件夹、蓝牙、设置、词典（含 28 条节气/生肖词条）。
+- **触摸**：固件有 `/dev/tp` 节点，字符串里有 `page_home_touch_event_cb`、`page_bt_menu_touch_event_cb` 等触摸事件回调。
+- **字体**：`assets.py unpack` 解出 9 个小号 "sl" 字体（符号/图标/数字）；**主 UI 中文字体未被它识别** —— 在 flash 0x46588（1bpp，7023 字形，含字符串用到的全部 399 个中文字符，仅缺 `¡°¿` 等 4 个西文标点），其 `lv_font_t` 在 `.data`（0x465b0，回调指针 0x80df57/0x80df15 是 RAM 地址），不满足 dbrant `find_fonts` 的"回调指针在 flash"假设。因此 unpack 把数字字体误标为 `ui_font`、pack 时有 458 字符无字形的误报。
+- **`assets.py pack` PC 侧实测**：同尺寸图片原地替换可以打包成功（换 1 张 30×18 图，仅 image 扇区和分区表 CRC 扇区变化，输出 `slfw.py info` 全部 CRC 通过）；改字符串、重建字体、改图片尺寸都要走空闲 flash 的 `Allocator`，本机空闲为 0，会被 `out of free flash space` 拒绝。tone 可原位替换/略增大（上限约 0x2c00 字节）。
+
+### 9.4 可行性评估（未进入写入阶段，等用户决定）
+
+1. **换皮肤（低风险）**：同尺寸图片原位替换（240×320 背景、51×51 图标、welcome 图等）或替换 `tone/alarm1.mp3`。不改代码/字符串，PC 侧已验证可打包。写入前建议先进入 bootloader 模式再取一份 2MB 备份并与本次备份比对，然后 `write_flash`。
+2. **改界面文字**：用现有字形改字可以，但 `pack` 把新字符串写到空闲 flash → 本机没有空闲，需先扩展工具（复用原位字符串空间、缩 TONE、或寻找可重定位空闲区）；新增汉字还需补丁 `find_fonts` 识别上述 7023 字形大字体。
+3. **注入自定义应用 / 改 UI 逻辑（高风险）**：dbrant 的 SDK 地址全部绑定其 128×160 构建，本机是不同构建 + 无空闲 flash + 240×320 触屏 → 需 Ghidra 重新分析定位、找代码空间、适配 LVGL 触摸输入，工程量大，不建议现阶段做。
+
 ## 参考链接汇总
 
 - https://github.com/ilyakurdyukov/smartlink_flash （工具与芯片指纹、payload）
