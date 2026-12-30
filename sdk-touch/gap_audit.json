@@ -1,0 +1,555 @@
+{
+ "summary": {
+  "gap_range_file": [
+   "0x18a8e",
+   "0x39470"
+  ],
+  "gap_range_xip": [
+   "0xc18a8e",
+   "0xc39470"
+  ],
+  "gap_size": 133602,
+  "gap_nonzero_bytes": 0,
+  "app_window_file": [
+   "0x19000",
+   "0x39000"
+  ],
+  "app_window_xip": [
+   "0xc19000",
+   "0xc39000"
+  ],
+  "app_window_nonzero_bytes": 0,
+  "cfg_functions_instructions_total": 268091,
+  "cfg_real_bl_total": 21585,
+  "cfg_bl_to_gap_count": 0,
+  "cfg_tail_to_gap_count": 0,
+  "cfg_bl_to_app_count": 0,
+  "ldr_literal_to_gap_count": 0,
+  "ldr_literal_to_app_count": 0,
+  "raw_halfword_branch_to_gap_count": 5,
+  "raw_halfword_branch_to_gap_on_cfg_boundary_count": 0,
+  "raw_halfword_branch_to_app_count": 5,
+  "u32_gap_hits_all_offsets": 263,
+  "u32_gap_hits_4aligned": 16,
+  "suspicious_u32_gap_pointers": 2,
+  "u32_app_hits_all_offsets": 263,
+  "u32_app_hits_4aligned": 16,
+  "movw_movt_gap_hits": 0,
+  "funcs_with_ins_in_gap_count": 0
+ },
+ "memory_map_model": {
+  "high_xip": "flash [0x474A0, 0x1F88F0) executes in place at CPU 0xC00000+off",
+  "vector_table": "flash [0xE030, 0xE430) -> RAM [0x804800, 0x804C00) (DELTA1=0x7F67D0)",
+  "boot_ram_block": "flash [0xE430, 0xF430) -> RAM [0x804C00, 0x805C00), loaded by bootloader 0x820470 flash_read(dst=[hdr+0x10]=0x804C00, off=ram_src+0x400+[0x40]=0xE430, size=[hdr+0x18]=0x1000); entry 0x804C01 is a 0x0000 NOP sled into Reset 0x804C40",
+  "overlay_modules": "XIP loader 0xDC3180(mode) tail-calls flash_read_ram(0x80585C) to fixed RAM overlay buffer dst=0x805C40 from flash_off=0xE030+rel_off, size=rel_end-rel_off",
+  "overlay_slices": [
+   {
+    "name": "mode2_3",
+    "file_range": [
+     "0xf470",
+     "0xf5aa"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x805d7a"
+    ]
+   },
+   {
+    "name": "mode5",
+    "file_range": [
+     "0xf5aa",
+     "0x10a8e"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x807124"
+    ]
+   },
+   {
+    "name": "mode4",
+    "file_range": [
+     "0x10a8e",
+     "0x11d12"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x806ec4"
+    ]
+   },
+   {
+    "name": "mode1_stub",
+    "file_range": [
+     "0x11d12",
+     "0x11d36"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x805c64"
+    ]
+   },
+   {
+    "name": "mode6_stub",
+    "file_range": [
+     "0x11d36",
+     "0x11d5a"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x805c64"
+    ]
+   },
+   {
+    "name": "mode1000",
+    "file_range": [
+     "0x11d5a",
+     "0x18a92"
+    ],
+    "ram_range": [
+     "0x805c40",
+     "0x80c978"
+    ]
+   }
+  ],
+  "data_segment": "flash [0x39470, 0x474A0) -> RAM [0x80CC40, 0x81AC70) copied by FIRM 0x80554C via flash_read_ram (size 0xE030, off 0xE030+0x2B440=0x39470); contains RAM functions e.g. 0x813FA4",
+  "bss": "RAM [0x81AC70, 0x86F840) zeroed by Reset 0x804C40",
+  "bootloader": "flash [0x60, 0xC94C) -> RAM 0x81FBC0 (B_DELTA=0x81FB60)"
+ },
+ "overlay_slices": [
+  {
+   "name": "mode2_3",
+   "fo_lo": 62576,
+   "fo_hi": 62890,
+   "ram_lo": 8412224,
+   "ram_hi": 8412538,
+   "delta": 8349648
+  },
+  {
+   "name": "mode5",
+   "fo_lo": 62890,
+   "fo_hi": 68238,
+   "ram_lo": 8412224,
+   "ram_hi": 8417572,
+   "delta": 8349334
+  },
+  {
+   "name": "mode4",
+   "fo_lo": 68238,
+   "fo_hi": 72978,
+   "ram_lo": 8412224,
+   "ram_hi": 8416964,
+   "delta": 8343986
+  },
+  {
+   "name": "mode1_stub",
+   "fo_lo": 72978,
+   "fo_hi": 73014,
+   "ram_lo": 8412224,
+   "ram_hi": 8412260,
+   "delta": 8339246
+  },
+  {
+   "name": "mode6_stub",
+   "fo_lo": 73014,
+   "fo_hi": 73050,
+   "ram_lo": 8412224,
+   "ram_hi": 8412260,
+   "delta": 8339210
+  },
+  {
+   "name": "mode1000",
+   "fo_lo": 73050,
+   "fo_hi": 101010,
+   "ram_lo": 8412224,
+   "ram_hi": 8440184,
+   "delta": 8339174
+  }
+ ],
+ "cfg_bl_hits_gap": [],
+ "cfg_tail_hits_gap": [],
+ "cfg_bl_hits_app": [],
+ "lit_pool_ptrs_gap": [],
+ "lit_pool_ptrs_app": [],
+ "raw_branch_hits_gap": [
+  {
+   "seg": "xip",
+   "site": "0xdac422",
+   "file_off": "0x1ac422",
+   "kind": "bl",
+   "target": "0xc35580",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "xip",
+   "site": "0xdac438",
+   "file_off": "0x1ac438",
+   "kind": "bl",
+   "target": "0xc2a596",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "xip",
+   "site": "0xdac44e",
+   "file_off": "0x1ac44e",
+   "kind": "bl",
+   "target": "0xc1f57a",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "bootloader",
+   "site": "0x820104",
+   "file_off": "0x5a4",
+   "kind": "bl",
+   "target": "0xc20108",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "bootloader",
+   "site": "0x820158",
+   "file_off": "0x5f8",
+   "kind": "bl",
+   "target": "0xc2015c",
+   "on_cfg_insn_boundary": false
+  }
+ ],
+ "raw_branch_hits_app": [
+  {
+   "seg": "xip",
+   "site": "0xdac422",
+   "file_off": "0x1ac422",
+   "kind": "bl",
+   "target": "0xc35580",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "xip",
+   "site": "0xdac438",
+   "file_off": "0x1ac438",
+   "kind": "bl",
+   "target": "0xc2a596",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "xip",
+   "site": "0xdac44e",
+   "file_off": "0x1ac44e",
+   "kind": "bl",
+   "target": "0xc1f57a",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "bootloader",
+   "site": "0x820104",
+   "file_off": "0x5a4",
+   "kind": "bl",
+   "target": "0xc20108",
+   "on_cfg_insn_boundary": false
+  },
+  {
+   "seg": "bootloader",
+   "site": "0x820158",
+   "file_off": "0x5f8",
+   "kind": "bl",
+   "target": "0xc2015c",
+   "on_cfg_insn_boundary": false
+  }
+ ],
+ "suspicious_u32_gap": [
+  {
+   "file_off": "0xaed64",
+   "value": "0xc300c2",
+   "ptr_table_run": 14,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xbc590",
+   "value": "0xc1ef03",
+   "ptr_table_run": 4,
+   "loaded_as_ldr_literal": false
+  }
+ ],
+ "u32_gap_aligned_all": [
+  {
+   "file_off": "0x3134",
+   "value": "0xc1f884",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x42d64",
+   "value": "0xc1f884",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x5cb14",
+   "value": "0xc2ffff",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x5de3c",
+   "value": "0xc1ffff",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x856bc",
+   "value": "0xc1fe21",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xaed64",
+   "value": "0xc300c2",
+   "ptr_table_run": 14,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xb3ab0",
+   "value": "0xc1ff00",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xb47bc",
+   "value": "0xc1ffff",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xb8200",
+   "value": "0xc1ffff",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xbc590",
+   "value": "0xc1ef03",
+   "ptr_table_run": 4,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xbc654",
+   "value": "0xc30a00",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xbe5d8",
+   "value": "0xc2ef48",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xd7a7c",
+   "value": "0xc2cfc3",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0xd7b6c",
+   "value": "0xc303c3",
+   "ptr_table_run": 2,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x108458",
+   "value": "0xc202e2",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  },
+  {
+   "file_off": "0x17961c",
+   "value": "0xc30b80",
+   "ptr_table_run": 1,
+   "loaded_as_ldr_literal": false
+  }
+ ],
+ "u32_app_aligned_all": [
+  {
+   "file_off": "0x3134",
+   "value": "0xc1f884"
+  },
+  {
+   "file_off": "0x42d64",
+   "value": "0xc1f884"
+  },
+  {
+   "file_off": "0x5cb14",
+   "value": "0xc2ffff"
+  },
+  {
+   "file_off": "0x5de3c",
+   "value": "0xc1ffff"
+  },
+  {
+   "file_off": "0x856bc",
+   "value": "0xc1fe21"
+  },
+  {
+   "file_off": "0xaed64",
+   "value": "0xc300c2"
+  },
+  {
+   "file_off": "0xb3ab0",
+   "value": "0xc1ff00"
+  },
+  {
+   "file_off": "0xb47bc",
+   "value": "0xc1ffff"
+  },
+  {
+   "file_off": "0xb8200",
+   "value": "0xc1ffff"
+  },
+  {
+   "file_off": "0xbc590",
+   "value": "0xc1ef03"
+  },
+  {
+   "file_off": "0xbc654",
+   "value": "0xc30a00"
+  },
+  {
+   "file_off": "0xbe5d8",
+   "value": "0xc2ef48"
+  },
+  {
+   "file_off": "0xd7a7c",
+   "value": "0xc2cfc3"
+  },
+  {
+   "file_off": "0xd7b6c",
+   "value": "0xc303c3"
+  },
+  {
+   "file_off": "0x108458",
+   "value": "0xc202e2"
+  },
+  {
+   "file_off": "0x17961c",
+   "value": "0xc30b80"
+  }
+ ],
+ "movw_movt_gap_hits": [],
+ "funcs_with_ins_in_gap": [],
+ "top_rom_calls_by_cfg": [
+  [
+   "rom_printf",
+   1818
+  ],
+  [
+   "rom_memset",
+   545
+  ],
+  [
+   "rom_strlen",
+   197
+  ],
+  [
+   "rom_strcmp",
+   192
+  ],
+  [
+   "rom_memcpy",
+   147
+  ],
+  [
+   "__aeabi_dmul",
+   89
+  ],
+  [
+   "rom_strcpy",
+   64
+  ],
+  [
+   "rom_mem_calloc",
+   64
+  ],
+  [
+   "rom_mem_free",
+   57
+  ],
+  [
+   "__aeabi_dadd",
+   50
+  ],
+  [
+   "__aeabi_dsub",
+   38
+  ],
+  [
+   "rom_free",
+   36
+  ],
+  [
+   "rom_pool_calloc",
+   32
+  ],
+  [
+   "rom_pool_free",
+   32
+  ],
+  [
+   "rom_memcmp",
+   31
+  ],
+  [
+   "rom_malloc",
+   30
+  ],
+  [
+   "rom_exp2f",
+   29
+  ],
+  [
+   "rom_atoi",
+   27
+  ],
+  [
+   "0x40c4",
+   27
+  ],
+  [
+   "__aeabi_ddiv",
+   26
+  ]
+ ],
+ "boot": {
+  "off": "0x60",
+  "size": "0xc8ec",
+  "load": "0x81fbc0",
+  "entry": "0x820001",
+  "crc": "0x759d",
+  "ptab": "0xd000",
+  "ptab_end": "0xd040"
+ },
+ "partitions": [
+  {
+   "name": "FIRM",
+   "off": "0xe000",
+   "size": "0x1ea8f0",
+   "crc_off": "0xd01c",
+   "crc": "0xc56e"
+  },
+  {
+   "name": "TONE",
+   "off": "0x1f9000",
+   "size": "0x2038",
+   "crc_off": "0xd02c",
+   "crc": "0x9177"
+  },
+  {
+   "name": "PSMP",
+   "off": "0x1fc000",
+   "size": "0x4000",
+   "crc_off": "0xd03c",
+   "crc": "0x0"
+  }
+ ],
+ "conclusion_notes": [
+  "Earlier 'BL hits into zero gap' were artifacts of decoding RAM-linked code (block 1 / overlays linked to RAM 0x804800-0x80CC40) with a bogus XIP PC (0xC00000+off).",
+  "With true runtime PC per segment, code executing from flash XIP is ONLY the high XIP range [0x474A0, 0x1F88F0); RAM blocks and overlays execute at 0x80xxxxx addresses.",
+  "App injection window CPU address is 0xC00000+file_off (XIP in place); it is never loaded into RAM and never overlaps any RAM load segment (all RAM loads come from 0xE430..0x18A92 and 0x39470..0x474A0)."
+ ]
+}

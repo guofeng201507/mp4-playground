@@ -1,0 +1,886 @@
+{
+ "build": {
+  "version_string": "yp3_2.0.43",
+  "lcd": "240x320 touch, CST726 (resistive/capacitive touch IC driver tp_drv_cst726)",
+  "backup_path": "backups/20261230-001246/firmware_2M.bin",
+  "backup_sha256": "6d7dbf4f9174919292c40e1d34f901e6800103bd5c48c742e56109d386070895",
+  "reference_sdk": "tools/SL6801_player (dbrant), fw.h for ref build (page_home_menu_create hook at 0xd04c04)"
+ },
+ "rom_functions_unchanged": {
+  "fw_log": "0x2b0",
+  "rom_atoi": "0xd1e",
+  "rom_clk_disable": "0x2570",
+  "rom_clk_enable": "0x2564",
+  "rom_clk_is_enabled": "0x2518",
+  "rom_cosf": "0x4840c",
+  "rom_delay_ms": "0xb764",
+  "rom_delay_us": "0xb73e",
+  "rom_enter_critical": "0xb514",
+  "rom_exit_critical": "0xb534",
+  "rom_exp2f": "0x48268",
+  "rom_gpio_get": "0x7ec",
+  "rom_log2f": "0x48228",
+  "rom_memcmp": "0xc54",
+  "rom_memcpy": "0xb2a",
+  "rom_memmove": "0xc1e",
+  "rom_memset": "0xbaa",
+  "rom_pcm_mono_to_stereo": "0x13ea",
+  "rom_qsort": "0xc90",
+  "rom_resume_all": "0xa428",
+  "rom_sinf": "0x48488",
+  "rom_strcmp": "0xab2",
+  "rom_strcpy": "0xa32",
+  "rom_strlen": "0xaa2",
+  "rom_suspend_all": "0xa2a4",
+  "rom_task_count": "0xa2cc",
+  "rom_task_states": "0xa564",
+  "rom_tick_count": "0xa2b4",
+  "rom_timer_read64": "0xb6d8"
+ },
+ "rom_libgcc_helpers_in_aeabi_c": {
+  "note": "mask ROM < 0x60000 is shared across builds; aeabi.c helpers 0x1718..0x1F94 unchanged (double math unused by touch test app)",
+  "addresses": [
+   5912,
+   5920,
+   5924,
+   6556,
+   6588,
+   6624,
+   6692,
+   6708,
+   6800,
+   7396,
+   7860,
+   7924,
+   8084
+  ]
+ },
+ "functions": {
+  "f_close": {
+   "ref": "0xd58d60",
+   "local": "0xdcf3c8",
+   "thumb_call": "0xdcf3c9",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_closedir": {
+   "ref": "0xd58162",
+   "local": "0xdce7ca",
+   "thumb_call": "0xdce7cb",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_getfree": {
+   "ref": "0xd582cc",
+   "local": "0xdce934",
+   "thumb_call": "0xdce935",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_lseek": {
+   "ref": "0xd57cce",
+   "local": "0xdce336",
+   "thumb_call": "0xdce337",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_mkdir": {
+   "ref": "0xd58d92",
+   "local": "0xdcf3fa",
+   "thumb_call": "0xdcf3fb",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_open": {
+   "ref": "0xd58890",
+   "local": "0xdceef8",
+   "thumb_call": "0xdceef9",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_opendir": {
+   "ref": "0xd58086",
+   "local": "0xdce6ee",
+   "thumb_call": "0xdce6ef",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_read": {
+   "ref": "0xd57918",
+   "local": "0xdcdf80",
+   "thumb_call": "0xdcdf81",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_readdir": {
+   "ref": "0xd58190",
+   "local": "0xdce7f8",
+   "thumb_call": "0xdce7f9",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_rename": {
+   "ref": "0xd584f4",
+   "local": "0xdceb5c",
+   "thumb_call": "0xdceb5d",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_stat": {
+   "ref": "0xd5825e",
+   "local": "0xdce8c6",
+   "thumb_call": "0xdce8c7",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_sync": {
+   "ref": "0xd58bb4",
+   "local": "0xdcf21c",
+   "thumb_call": "0xdcf21d",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_unlink": {
+   "ref": "0xd583ea",
+   "local": "0xdcea52",
+   "thumb_call": "0xdcea53",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "f_write": {
+   "ref": "0xd57ad6",
+   "local": "0xdce13e",
+   "thumb_call": "0xdce13f",
+   "evidence": "CPU0 FatFs",
+   "cpu1_safe": false
+  },
+  "fw_audio_volume": {
+   "ref": "0xcdf884",
+   "local": "0xd5546c",
+   "thumb_call": "0xd5546d",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_dev_close": {
+   "ref": "0xd44674",
+   "local": "0xdbaa84",
+   "thumb_call": "0xdbaa85",
+   "evidence": "CPU0 OAL",
+   "cpu1_safe": false
+  },
+  "fw_dev_open": {
+   "ref": "0xd44604",
+   "local": "0xdbaa14",
+   "thumb_call": "0xdbaa15",
+   "evidence": "CPU0 OAL",
+   "cpu1_safe": false
+  },
+  "fw_dev_read": {
+   "ref": "0xd4469c",
+   "local": "0xdbaaac",
+   "thumb_call": "0xdbaaad",
+   "evidence": "CPU0 OAL",
+   "cpu1_safe": false
+  },
+  "fw_dev_write": {
+   "ref": "0xd446be",
+   "local": "0xdbaace",
+   "thumb_call": "0xdbaacf",
+   "evidence": "CPU0 OAL",
+   "cpu1_safe": false
+  },
+  "fw_gain_apply": {
+   "ref": "0xd47c10",
+   "local": "0xdbe278",
+   "thumb_call": "0xdbe279",
+   "evidence": "CPU0 audio",
+   "cpu1_safe": false
+  },
+  "fw_gain_create": {
+   "ref": "0xd47bdc",
+   "local": "0xdbe244",
+   "thumb_call": "0xdbe245",
+   "evidence": "CPU0 audio",
+   "cpu1_safe": false
+  },
+  "fw_gain_free": {
+   "ref": "0xd47cb8",
+   "local": "0xdbe320",
+   "thumb_call": "0xdbe321",
+   "evidence": "CPU0 audio",
+   "cpu1_safe": false
+  },
+  "fw_jd_decomp": {
+   "ref": "0xcf1f90",
+   "local": "0xd6a964",
+   "thumb_call": "0xd6a965",
+   "evidence": "TJpgDec",
+   "cpu1_safe": true
+  },
+  "fw_jd_prepare": {
+   "ref": "0xcf1a20",
+   "local": "0xd6a3f4",
+   "thumb_call": "0xd6a3f5",
+   "evidence": "TJpgDec",
+   "cpu1_safe": true
+  },
+  "fw_key_ready": {
+   "ref": "0xcf09d4",
+   "local": "0xd69344",
+   "thumb_call": "0xd69345",
+   "evidence": "matched",
+   "cpu1_safe": true
+  },
+  "fw_list_item_create": {
+   "ref": "0xd0267c",
+   "local": "0xd7b66c",
+   "thumb_call": "0xd7b66d",
+   "evidence": "matched",
+   "cpu1_safe": true
+  },
+  "fw_list_item_layout": {
+   "ref": "0xd32618",
+   "local": "0xda89bc",
+   "thumb_call": "0xda89bd",
+   "evidence": "matched",
+   "cpu1_safe": true
+  },
+  "fw_media_start": {
+   "ref": "0xd21800",
+   "local": "0xd97bfc",
+   "thumb_call": "0xd97bfd",
+   "evidence": "CPU0 MediaTask",
+   "cpu1_safe": false
+  },
+  "fw_os_calloc": {
+   "ref": "0xcd8610",
+   "local": "0xd4e200",
+   "thumb_call": "0xd4e201",
+   "evidence": "CPU0 FreeRTOS wrapper",
+   "cpu1_safe": false
+  },
+  "fw_os_free": {
+   "ref": "0xcd8654",
+   "local": "0xd4e244",
+   "thumb_call": "0xd4e245",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_os_heap_free": {
+   "ref": "0xcd8660",
+   "local": "0xd4e250",
+   "thumb_call": "0xd4e251",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_os_sleep": {
+   "ref": "0xcd86b4",
+   "local": "0xd4e2a4",
+   "thumb_call": "0xd4e2a5",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_sd_ioctl": {
+   "ref": "0x816778",
+   "local": "0x816810",
+   "thumb_call": "0x816811",
+   "evidence": "CPU0 OAL, resident in .data RAM",
+   "cpu1_safe": false
+  },
+  "fw_sem_create": {
+   "ref": "0xcd86de",
+   "local": "0xd4e2ce",
+   "thumb_call": "0xd4e2cf",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_sem_delete": {
+   "ref": "0xcd86e8",
+   "local": "0xd4e2d8",
+   "thumb_call": "0xd4e2d9",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_sem_give": {
+   "ref": "0xcd876e",
+   "local": "0xd4e35e",
+   "thumb_call": "0xd4e35f",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_sem_take": {
+   "ref": "0xcd874c",
+   "local": "0xd4e33c",
+   "thumb_call": "0xd4e33d",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_task_create": {
+   "ref": "0xcd88a4",
+   "local": "0xd4e494",
+   "thumb_call": "0xd4e495",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_task_join": {
+   "ref": "0xcd8960",
+   "local": "0xd4e550",
+   "thumb_call": "0xd4e551",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_volume_save": {
+   "ref": "0xcdf6dc",
+   "local": "0xd55240",
+   "thumb_call": "0xd55241",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "fw_watch_checkin": {
+   "ref": "0xd27c20",
+   "local": "0xd9de40",
+   "thumb_call": "0xd9de41",
+   "evidence": "CPU0/watch task",
+   "cpu1_safe": false
+  },
+  "fw_watchdog_setup": {
+   "ref": "0xd27af0",
+   "local": "0xd9dd10",
+   "thumb_call": "0xd9dd11",
+   "evidence": "CPU0",
+   "cpu1_safe": false
+  },
+  "get_lang_str": {
+   "ref": "0xd01f8c",
+   "local": "0xd7b104",
+   "thumb_call": "0xd7b105",
+   "evidence": "disasm; called by page_home_create",
+   "cpu1_safe": true
+  },
+  "key_manager_task": {
+   "ref": "0xcdd5c0",
+   "local": "0xd53184",
+   "thumb_call": "0xd53185",
+   "evidence": "matched",
+   "cpu1_safe": true
+  },
+  "lv_disp_get_default": {
+   "ref": null,
+   "local": "0xdadbe0",
+   "thumb_call": "0xdadbe1",
+   "evidence": "disasm ldr literal",
+   "cpu1_safe": true
+  },
+  "lv_disp_get_hor_res": {
+   "ref": "0xd377b8",
+   "local": "0xdadbec",
+   "thumb_call": "0xdadbed",
+   "evidence": "disasm; NULL disp -> default disp",
+   "cpu1_safe": true
+  },
+  "lv_disp_get_layer_top": {
+   "ref": "0xd27ef0",
+   "local": "0xd9e110",
+   "thumb_call": "0xd9e111",
+   "evidence": "disasm; NULL disp -> default disp",
+   "cpu1_safe": true
+  },
+  "lv_disp_get_scr_act": {
+   "ref": "0xd27e88",
+   "local": "0xd9e0a8",
+   "thumb_call": "0xd9e0a9",
+   "evidence": "disasm; NULL disp -> default disp",
+   "cpu1_safe": true
+  },
+  "lv_disp_get_ver_res": {
+   "ref": "0xd377e0",
+   "local": "0xdadc14",
+   "thumb_call": "0xdadc15",
+   "evidence": "disasm; NULL disp -> default disp",
+   "cpu1_safe": true
+  },
+  "lv_event_get_code": {
+   "ref": "0xd28098",
+   "local": "0xd9e2bc",
+   "thumb_call": "0xd9e2bd",
+   "evidence": "disasm: ldrb r0,[r0,#8]; bx lr",
+   "cpu1_safe": true
+  },
+  "lv_event_get_param": {
+   "ref": "0xd2809c",
+   "local": "0xd9e2c0",
+   "thumb_call": "0xd9e2c1",
+   "evidence": "disasm: ldr r0,[r0,#0x10]; bx lr",
+   "cpu1_safe": true
+  },
+  "lv_group_add_obj": {
+   "ref": "0xd28580",
+   "local": "0xd9e7a4",
+   "thumb_call": "0xd9e7a5",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_group_focus_obj": {
+   "ref": "0xd28714",
+   "local": "0xd9e938",
+   "thumb_call": "0xd9e939",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_group_get_default": {
+   "ref": "0xd284d0",
+   "local": "0xd9e6f4",
+   "thumb_call": "0xd9e6f5",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_group_get_focused": {
+   "ref": "0xd286ac",
+   "local": "0xd9e8d0",
+   "thumb_call": "0xd9e8d1",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_group_set_default": {
+   "ref": null,
+   "local": "0xd9e6e8",
+   "thumb_call": "0xd9e6e9",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_img_create": {
+   "ref": "0xd3e764",
+   "local": "0xdb4b78",
+   "thumb_call": "0xdb4b79",
+   "evidence": "disasm prologue",
+   "cpu1_safe": true
+  },
+  "lv_img_set_src": {
+   "ref": "0xd3e77c",
+   "local": "0xdb4b90",
+   "thumb_call": "0xdb4b91",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_label_create": {
+   "ref": "0xd3f1fc",
+   "local": "0xdb5610",
+   "thumb_call": "0xdb5611",
+   "evidence": "disasm prologue",
+   "cpu1_safe": true
+  },
+  "lv_label_set_long_mode": {
+   "ref": "0xd3fe18",
+   "local": "0xdb622c",
+   "thumb_call": "0xdb622d",
+   "evidence": "disasm: mode in r1, subs r3,r5,#2 cmp #2 -> modes 2..4 special",
+   "cpu1_safe": true
+  },
+  "lv_label_set_text": {
+   "ref": "0xd3fca8",
+   "local": "0xdb60bc",
+   "thumb_call": "0xdb60bd",
+   "evidence": "disasm (copies text into lv_mem)",
+   "cpu1_safe": true
+  },
+  "lv_mem_alloc": {
+   "ref": "0xd3909c",
+   "local": "0xdaf4d0",
+   "thumb_call": "0xdaf4d1",
+   "evidence": "disasm prologue, matched TLSF alloc",
+   "cpu1_safe": true
+  },
+  "lv_mem_free": {
+   "ref": "0xd39030",
+   "local": "0xdaf464",
+   "thumb_call": "0xdaf465",
+   "evidence": "disasm prologue",
+   "cpu1_safe": true
+  },
+  "lv_mem_monitor": {
+   "ref": "0xd3904c",
+   "local": "0xdaf480",
+   "thumb_call": "0xdaf481",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_add_event_cb": {
+   "ref": "0xd280c8",
+   "local": "0xd9e2ec",
+   "thumb_call": "0xd9e2ed",
+   "evidence": "disasm: r0=obj r1=cb r2=filter r3=user_data",
+   "cpu1_safe": true
+  },
+  "lv_obj_add_flag": {
+   "ref": "0xd2a268",
+   "local": "0xda048c",
+   "thumb_call": "0xda048d",
+   "evidence": "disasm: orr [obj+0x1c], mask",
+   "cpu1_safe": true
+  },
+  "lv_obj_class_create_obj": {
+   "ref": "0xd2a9f0",
+   "local": "0xda0c14",
+   "thumb_call": "0xda0c15",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_class_init_obj": {
+   "ref": "0xd2ab26",
+   "local": "0xda0d4a",
+   "thumb_call": "0xda0d4b",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_clean": {
+   "ref": null,
+   "local": "0xda4688",
+   "thumb_call": "0xda4689",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_clear_flag": {
+   "ref": "0xd2a2ae",
+   "local": "0xda04d2",
+   "thumb_call": "0xda04d3",
+   "evidence": "disasm: bic [obj+0x1c], mask",
+   "cpu1_safe": true
+  },
+  "lv_obj_create": {
+   "ref": "0xd2a250",
+   "local": "0xda0474",
+   "thumb_call": "0xda0475",
+   "evidence": "disasm prologue & calls",
+   "cpu1_safe": true
+  },
+  "lv_obj_del": {
+   "ref": "0xd2e3b4",
+   "local": "0xda4610",
+   "thumb_call": "0xda4611",
+   "evidence": "disasm prologue",
+   "cpu1_safe": true
+  },
+  "lv_obj_get_style_prop": {
+   "ref": "0xd2d950",
+   "local": "0xda3b74",
+   "thumb_call": "0xda3b75",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_get_width": {
+   "ref": "0xd2b4c2",
+   "local": "0xda16e6",
+   "thumb_call": "0xda16e7",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_init_draw_rect_dsc": {
+   "ref": "0xd2aba8",
+   "local": "0xda0dcc",
+   "thumb_call": "0xda0dcd",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_invalidate": {
+   "ref": "0xd2b770",
+   "local": "0xda1994",
+   "thumb_call": "0xda1995",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_remove_event_cb": {
+   "ref": "0xd28148",
+   "local": "0xd9e36c",
+   "thumb_call": "0xd9e36d",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_height": {
+   "ref": "0xd2b24e",
+   "local": "0xda1472",
+   "thumb_call": "0xda1473",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_local_style_prop": {
+   "ref": "0xd2db28",
+   "local": "0xda3d4c",
+   "thumb_call": "0xda3d4d",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_pos": {
+   "ref": "0xd2b338",
+   "local": "0xda155c",
+   "thumb_call": "0xda155d",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_size": {
+   "ref": "0xd2b27e",
+   "local": "0xda14a2",
+   "thumb_call": "0xda14a3",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_align": {
+   "ref": "0xd2e074",
+   "local": "0xda4298",
+   "thumb_call": "0xda4299",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_bg_color": {
+   "ref": "0xd2e0f6",
+   "local": "0xda431a",
+   "thumb_call": "0xda431b",
+   "evidence": "disasm: lv_color_t low16 of r1",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_bg_img_src": {
+   "ref": "0xd2e122",
+   "local": "0xda4386",
+   "thumb_call": "0xda4387",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_bg_opa": {
+   "ref": "0xd2e118",
+   "local": "0xda433c",
+   "thumb_call": "0xda433d",
+   "evidence": "disasm: prop 0x21",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_border_color": {
+   "ref": "0xd2e12c",
+   "local": "0xda4390",
+   "thumb_call": "0xda4391",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_border_side": {
+   "ref": "0xd2e164",
+   "local": "0xda43be",
+   "thumb_call": "0xda43bf",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_border_width": {
+   "ref": "0xd2e158",
+   "local": "0xda43b2",
+   "thumb_call": "0xda43b3",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_pad_bottom": {
+   "ref": "0xd2e08c",
+   "local": "0xda42b0",
+   "thumb_call": "0xda42b1",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_pad_left": {
+   "ref": "0xd2e098",
+   "local": "0xda42bc",
+   "thumb_call": "0xda42bd",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_pad_right": {
+   "ref": "0xd2e0a4",
+   "local": "0xda42c8",
+   "thumb_call": "0xda42c9",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_pad_top": {
+   "ref": "0xd2e080",
+   "local": "0xda42a4",
+   "thumb_call": "0xda42a5",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_radius": {
+   "ref": "0xd2e0c8",
+   "local": "0xda42ec",
+   "thumb_call": "0xda42ed",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_text_align": {
+   "ref": "0xd2e19e",
+   "local": "0xda43f8",
+   "thumb_call": "0xda43f9",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_text_color": {
+   "ref": "0xd2e16e",
+   "local": "0xda43c8",
+   "thumb_call": "0xda43c9",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_style_text_font": {
+   "ref": "0xd2e192",
+   "local": "0xda43ec",
+   "thumb_call": "0xda43ed",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_obj_set_width": {
+   "ref": "0xd2b21e",
+   "local": "0xda1442",
+   "thumb_call": "0xda1443",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "lv_tick_get": {
+   "ref": "0xd37980",
+   "local": "0xdaddb4",
+   "thumb_call": "0xdaddb5",
+   "evidence": "disasm",
+   "cpu1_safe": true
+  },
+  "overlay_loader_0xdc3180": {
+   "ref": null,
+   "local": "0xdc3180",
+   "thumb_call": "0xdc3181",
+   "evidence": "disasm: loads 6 overlay slices to fixed RAM 0x805C40",
+   "cpu1_safe": true
+  },
+  "page_home_create": {
+   "ref": null,
+   "local": "0xd89ae0",
+   "thumb_call": "0xd89ae1",
+   "evidence": "disasm: page-1 TBB target 0xd7d566 bl #0xd89ae0; calls get_lang_str(1)",
+   "cpu1_safe": true
+  },
+  "view_page_create": {
+   "ref": "0xd04a1c",
+   "local": "0xd7d4e8",
+   "thumb_call": "0xd7d4e9",
+   "evidence": "disasm: tbb [pc,r3] at 0xd7d50c, table 0xd7d510",
+   "cpu1_safe": true
+  }
+ },
+ "ram_globals_and_offsets": {
+  "FW_VIEW_CTX": {
+   "local": "0x81d008",
+   "ref": "0x81ce5c",
+   "meaning": "*(uint8_t**)0x81d008 = view ctx pointer"
+  },
+  "view_ctx_group_offset": {
+   "local": "0x34",
+   "ref": "0x30",
+   "meaning": "fw_view_group() = *(lv_group_t**)(FW_VIEW_CTX + 0x34); +0x30 on local is current page lv_obj_t*"
+  },
+  "FW_DEV_LIST": {
+   "local": "0x81d5e4",
+   "ref": "0x81d40c"
+  },
+  "FW_KEY_STATE": {
+   "local": "0x81bdd0",
+   "ref": "0x81bc50"
+  },
+  "FW_AUDIO_HW": {
+   "local": "0x81e4f4",
+   "ref": "0x81e320"
+  },
+  "FATFS_MOUNTED_PTR": {
+   "local": "0x81de54",
+   "meaning": "FatFs[0] fs pointer; non-NULL when mounted"
+  },
+  "FW_AUDIO_PA_CB": {
+   "local": "0xd6be99",
+   "ref": "0xcf34c5"
+  },
+  "TCM_globals_unchanged": {
+   "FW_CURRENT_TCB": "0x800a28",
+   "FW_HEAP_FREE": "0x800c64",
+   "FW_HEAP_MIN_FREE": "0x800c68",
+   "FW_HEAP_SIZE": "0x800c74",
+   "FW_TIMER_HZ": "0x801374"
+  }
+ },
+ "fonts": {
+  "FW_FONT_UI": {
+   "local": "0x819d70",
+   "ref": "0x819c98",
+   "props": "lh=18 bpp=2, CJK + ASCII (primary label font)"
+  },
+  "FW_FONT_ICONS": {
+   "local": "0x819dc0",
+   "ref": "0xc810c4",
+   "props": "lh=16 bpp=8 FontAwesome (in .data RAM, differs from ref)"
+  },
+  "other_lh42_font": {
+   "local": "0x819df8",
+   "props": "lh=42"
+  },
+  "other_digits_font": {
+   "local": "0xcb2978",
+   "props": "lh=32 digits + colon"
+  }
+ },
+ "lvgl_abi": {
+  "version": "v8.3 fork, LV_COLOR_16_SWAP=1, 16-bit lv_coord_t",
+  "lv_event_t": {
+   "target": "0x0",
+   "current_target": "0x4",
+   "code": "0x8 (uint8_t)",
+   "user_data": "0xc",
+   "param": "0x10"
+  },
+  "lv_obj_flags_offset": "0x1c",
+  "flags": {
+   "HIDDEN": 1,
+   "CLICKABLE": 2,
+   "SCROLLABLE": 16,
+   "USER_1": "1<<27",
+   "USER_2": "1<<28"
+  },
+  "LV_EVENT_CLICKED": 7,
+  "lv_label_long_mode": {
+   "WRAP": 0,
+   "SCROLL_CIRCULAR": 3,
+   "CLIP": 4
+  },
+  "LV_ALIGN_warning": "vendor LV_ALIGN_* enum values are non-stock; lv_obj_align (0xda162a) must NOT be used \u2014 use lv_obj_set_pos instead"
+ },
+ "hooks": {
+  "selected": {
+   "bl_at": "0xd7d566",
+   "file_offset": "0x17d566",
+   "original_bl_target": "0xd89ae0",
+   "meaning": "view_page_create page id 1 (home) TBB case entry: bl page_home_create; mov r4,r0; b 0xd7d5de",
+   "replacement": "hook_home_create (int(void)) -> calls page_home_create(), on ret==0 adds touch MENU button on lv_scr_act()"
+  },
+  "reference_sdk_hook_not_applicable": {
+   "bl_at": "0xd04c04",
+   "symbol": "page_home_menu_create",
+   "reason": "ref hook is for 128x160 key-driven APP menu page (id 0x53); local touch build uses home-page launcher overlay instead"
+  },
+  "other_ref_hooks_considered_not_used": {
+   "0xd4ec74": "checked candidate, not needed",
+   "0xd4e866": "checked candidate, not needed"
+  }
+ },
+ "memory_map_and_zero_gap": {
+  "see": "sdk-touch/gap_audit.json (generated by audit_gap.py with correct runtime PCs; script kept in local gitignored analysis/sdk_port/)",
+  "maximal_zero_gap_file": [
+   "0x18a8e",
+   "0x39470"
+  ],
+  "maximal_zero_gap_size_bytes": 133602,
+  "app_window_file": [
+   "0x19000",
+   "0x39000"
+  ],
+  "app_window_cpu_xip": [
+   "0xc19000",
+   "0xc39000"
+  ],
+  "summary": "All 4 cross-checks (CFG BL/b.w, LDR literal pools, movw/movt, raw halfword BL filtered by CFG boundaries + u32 scan) show zero real code/data references into the app window. XIP execution base is 0xC00000 + flash_offset."
+ }
+}

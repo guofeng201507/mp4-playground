@@ -157,7 +157,7 @@
 | FIRM | 0x00e000 | 0x1ea8f0 | RAM block 0x1000→0x804c00，entry 0x804c01（与原机同）；`.data` flash 0x39470-0x474a0 → 0x80cc40-0x81ac70 |
 | TONE | 0x1f9000 | 0x2038 | alarm1.mp3（7224 B，crc 与 dbrant 相同） |
 | PSMP | 0x1fc000 | 0x4000 | 设置区 |
-| 空闲 | — | **0** | 无空闲 4KB 扇区（仅 TONE 尾 0x1fb038 到 PSMP 之间 4040 B 未对齐空隙） |
+| 空闲 | — | **0**（指分区外无空闲 4KB 扇区） | 分区表层面无空闲扇区（TONE 尾到 PSMP 仅 4040 B 未对齐空隙）；但 **FIRM 内部有一段 133,602 B 零填充代码间隙**可用于 XIP 注入，见第 11 节 |
 
 - **固件版本 `yp3_2.0.43`**（flash 0x503ff，全镜像唯一）：版本号与 dbrant 原机相同，但**应用区是不同构建**（FIRM 更大、`.data` 略不同、字符串表 318×6 而非 219×10）。bootloader 相同、TONE 相同。
 - **屏幕 240×320**：解出 12 张 LVGL 图，其中 2 张 240×320 全屏图（磁贴/应用网格风格主界面）、1 张 199×224 应用页、240×146 唱片图、154×32 `welcome`、5 张 51×51 彩色图标、30×18 `x`、24×24 刷新图标。（另有 1 张 cf=RAW 图被扫描器跳过）
@@ -170,7 +170,7 @@
 
 1. **换皮肤（低风险）**：同尺寸图片原位替换（240×320 背景、51×51 图标、welcome 图等）或替换 `tone/alarm1.mp3`。不改代码/字符串，PC 侧已验证可打包。写入前建议先进入 bootloader 模式再取一份 2MB 备份并与本次备份比对，然后 `write_flash`。
 2. **改界面文字**：用现有字形改字可以，但 `pack` 把新字符串写到空闲 flash → 本机没有空闲，需先扩展工具（复用原位字符串空间、缩 TONE、或寻找可重定位空闲区）；新增汉字还需补丁 `find_fonts` 识别上述 7023 字形大字体。
-3. **注入自定义应用 / 改 UI 逻辑（高风险）**：dbrant 的 SDK 地址全部绑定其 128×160 构建，本机是不同构建 + 无空闲 flash + 240×320 触屏 → 需 Ghidra 重新分析定位、找代码空间、适配 LVGL 触摸输入，工程量大，不建议现阶段做。
+3. **注入自定义应用 / 改 UI 逻辑（高风险）**：dbrant 的 SDK 地址绑定其 128×160 实体键构建，本机是不同构建 + 240×320 触屏。**第 1 步纯离线适配已完成**（SDK 地址重定位、FIRM 内 130.5 KB 零间隙验证、触屏菜单与弹窗 demo 离线编译打包通过，见第 11 节）；上机写入仍未做，必须先过 11.5 节的安全前提。
 
 ## 10. 本机硬件功能清单（2026-12-30，基于固件证据）
 
@@ -217,6 +217,83 @@
 - 这台机器比 dbrant 那台（128×160、5 键）硬件更全：**240×320 触屏 + CST726 触控 + 按键灯 + 蓝牙通话(HFP)/A2DP 双模式 + 完整录音(含 VAD/定时/监听) + FM + RTC 双闹钟**。
 - 若以后只做「换皮肤」（同尺寸图片原位替换），只改壁纸/图标不影响任何硬件驱动。
 - 若以后想注入自定义应用，可用的硬件入口在本固件里都有迹可循（LCD 驱动函数、触摸事件回调、BT/音频通过 CPU0 服务邮箱），但都需要按本机构建重新定位地址（见第 9.4 节）。
+
+## 11. 自定义 C 应用 SDK 本机适配：第 1 步纯离线分析、编译与测试打包（2026-12-30）
+
+本节全部为**纯离线工作**：只读 `backups/20261230-001246/firmware_2M.bin`（原备份 sha256 始终为 `6d7dbf4f...070895`，未变），**未执行任何 USB/设备命令、未刷机、未修改 `tools/SL6801_player`**。可复现代码与数据放在仓库跟踪目录 `sdk-touch/`（构建产物 `sdk-touch/build/` 和 `*.bin` 已被 gitignore）。
+
+### 11.1 本机构建的完整运行时内存映射（解开“代码分支指向零间隙”的假象）
+
+用 Ghidra 式人工反汇编 + Capstone 在本机备份上追完 bootloader 启动链和固件自拷贝后，确认本机**不是简单的“flash 偏移 + 0xC00000 全部原地执行”**，而是分六类段运行（证据见 `sdk-touch/gap_audit.json` 的 `memory_map_model`）：
+
+| 段 | Flash 文件偏移 | 运行时 CPU 地址 | 装载者 / 链接基址说明 |
+|---|---|---|---|
+| HLKJ + bootloader | `0x60 .. 0xC94C`（0xC8EC B） | RAM `0x81FBC0`（`B_DELTA = 0x81FB60`） | Mask ROM 加载；向量 SP `0x83BE90` |
+| FIRM 向量表 | `0xE030 .. 0xE430` | RAM `0x804800 .. 0x804C00` | `DELTA1 = 0x7F67D0`；`vec[0]=0x86F840` 初始 SP，`vec[1]=0x804C41` Reset |
+| Boot 4KB RAM 代码块 | `0xE430 .. 0xF430` | RAM `0x804C00 .. 0x805C00` | bootloader `0x820470` 按 FIRM 头 `[+0x10]=ram_load=0x804C00`、`[+0x18]=ram_size=0x1000` 拷贝；`entry=0x804C01` 处是 `0x0000` NOP 滑梯，滑入 `0x804C40` Reset（清 `.bss` `0x81AC70..0x86F840`） |
+| Overlay 按需模块（6 组切片） | `0xF470 .. 0x18A92` 内的 6 个 rel 切片 | 固定覆盖缓冲 RAM `0x805C40` 起 | XIP 加载器 `0xDC3180(mode)`（`r0` = 1/2/3/4/5/6/0x3E8）调 `flash_read_ram` 读入同一 `0x805C40` 缓冲；各切片链接基址 = `0x805C40 - 切片文件起点`（delta 各不相同），调用它们的代码运行时 PC 在 `0x80xxxxx` |
+| `.data`（内含 RAM 驻留代码） | `0x39470 .. 0x474A0` | RAM `0x80CC40 .. 0x81AC70`（0xE030 B） | FIRM `0x80554C` 在 `0x805586` 调 `flash_read_ram` 拷贝（如 `0x813FA4` 的 `rev/rbit/vsqrt` 代码） |
+| 高 XIP 原地执行代码与资源 | `0x474A0 .. 0x1F88F0`（FIRM 尾） | `0xC474A0 .. 0xDF88F0` | 真 XIP，CPU 地址 = `0xC00000 + 文件偏移` |
+
+**关键教训**：此前用 `PC = 0xC00000 + file_off` 去解码 `0xE030..0x18A92` 的代码，解出了“62 个 BL 指向零间隙”——全部是把 RAM 链接代码（boot 4KB 和 overlays）用错误的 XIP PC 解码造成的假分支。按上表真实运行时 PC 逐段解码后，这些“跨段调用”全部落在合法 RAM/overlay 函数地址上。
+
+### 11.2 零填充 FIRM 代码间隙与四重交叉引用审计
+
+- **精确最大全零区间**：文件 `[0x18A8E, 0x39470)`，大小 **`0x209E2` = 133,602 字节（约 130.5 KB）**，CPU XIP 地址 `0xC18A8E .. 0xC39470`。
+- **选用注入窗口**：文件 `[0x19000, 0x39000)`（128 KB），CPU **`0xC19000 .. 0xC39000`**。它不与任何 RAM 装载段重叠（所有 RAM 装载源只来自 `0xE030..0x18A92` 与 `0x39470..0x474A0`），离下方 overlay 尾 `0x18A92` 留 `0x56E` 余量，离上方 `.data` 头 `0x39470` 留 `0x470` 余量。
+- **四重交叉引用审计**（按 11.1 正确运行时映射对 10 个代码段建 CFG 并扫描全 2MB）：
+  1. **CFG 指令边界上的真实分支**：约 26.8 万条指令、21,585 个 `BL`，指向零间隙 / 128KB 窗口的 `BL` 与尾调用 `b.w` 均为 **0**；
+  2. **LDR 字面量池**：CFG 中 `ldr [pc]` 实际加载到的字面量值，指向间隙或窗口的 **0 个**；
+  3. **半字滑窗原始 BL/b.w/b16 超集扫描**：原始命中 5 个，但**没有一个落在 CFG 指令边界上**（全是数据/字面量字节被半字对齐误读成指令）；
+  4. **全镜像 u32 扫描（含非 4 对齐）+ `movw/movt` 合成地址**：`movw/movt` 命中 0；4 对齐 u32 共 16 个候选，逐一核对上下文全部是字模渐变表、字节表或数据常量（无一被 LDR 字面量加载，也不是指针表项），函数覆盖区也没有任何指令地址落入间隙。
+- 结论：把自定义代码 XIP 放在 `0xC19000` 起不会覆盖任何已知代码/资源，也没有固件代码或指针表引用该区间。审计结果 JSON 见 `sdk-touch/gap_audit.json`（生成脚本为本地工作副本 `analysis/sdk_port/audit_gap.py`，依赖本地 `func_cache.pkl`，故不入 git）。
+
+### 11.3 SDK 地址重定位与 240×320 触屏适配
+
+- **地址映射表**：`sdk-touch/local_fw_map.json` 记录全部已验证本机地址、对应 ref 地址、证据与 CPU1 安全性；`sdk-touch/include/fw.h` 只使用逐一验证过的地址。Mask ROM（`<0x60000`）与 TCM 全局（`0x800A28`/`0x800C64` 等）跨构建不变。相对 dbrant `fw.h` 的重要本机差异：
+  - `FW_VIEW_CTX` 全局指针在 **`0x81D008`**；本机 `*(FW_VIEW_CTX + 0x30)` 是当前页 `lv_obj_t*`，**`lv_group_t*` 在 `+0x34`**（`fw_view_group()` 已改为 `+0x34`）。
+  - 字体（均已在 `.data`/XIP 中核验 `lv_font_t`）：`FW_FONT_UI = 0x819D70`（lh=18、bpp=2，CJK+ASCII，标签首选）、`FW_FONT_ICONS = 0x819DC0`（lh=16、bpp=8 FontAwesome）、大数字 `0x819DF8`（lh=42）、数字+冒号 `0xCB2978`（lh=32）。
+  - **厂商 LVGL 的 `LV_ALIGN_*` 枚举非标准**：本机 `fw.h` **故意不提供 `lv_obj_align`**，所有控件一律 `lv_obj_set_pos` 显式定位。
+  - `lv_event_t` 布局与原版一致（`code` 在 `+8`、`user_data` 在 `+0xC`、`param` 在 `+0x10`，已用 `lv_event_get_code`/`param` 反汇编核实）；`lv_obj_add_event_cb(obj, cb, filter, user_data)` 参数 `r0–r3`；flags 在 `obj+0x1C`（`HIDDEN=1`、`CLICKABLE=2`、`SCROLLABLE=0x10`）；`lv_obj_set_style_bg_color` 读 `r1` 低 16 位（`LV_COLOR_16_SWAP=1`）；style setter 末参 selector 传 `0`。
+- **注入点（只打 1 个 4 字节 BL patch）**：`view_page_create`（本机 `0xD7D4E8`）对页 ID 1（主页）的 TBB case 入口在 **`0xD7D566`**，原指令为 `bl 0xD89AE0`（`page_home_create`），紧跟 `mov r4, r0; b 0xD7D5DE`。
+  - 不沿用原 SDK 的 `0xD04C04`（那是 ref 128×160 实体键 “APP 列表页” `page_home_menu_create` 的 hook，本机是触屏主页网格，模型完全不同）。
+  - 已反汇编确认：`page_home_create` 成功返回 **0**（失败 `-1`）；固件切页前的清理函数 `0xD7D3BC`（对 `lv_scr_act()`、`lv_layer_top()` 等调 `lv_obj_clean`）在 TBB 分发**之前**执行。因此 `hook_home_create` 先调原 `page_home_create()`，返回 0 时在 `lv_scr_act()` 右下角放一个 `"MENU"` 按钮；切页时固件自动销毁它，下次回主页重新挂，不累积对象。
+  - 点击按钮（filter `LV_EVENT_CLICKED = 7`，CST726 → LVGL pointer indev）在 `lv_layer_top()` 弹全屏模态菜单，列出链接脚本 `__fw_menu_start..__fw_menu_end` 收集的所有 `FW_MENU_ITEM`（原 `fw_menu_item_t` 12 字节结构不变）加 Close 按钮；菜单项回调 `open(lv_obj_t *parent)` 可再弹子窗口（见 `sdk-touch/apps/hello/hello.c`）。
+  - **CPU1 安全约束**：所有代码只跑在 UI 核 CPU1，**不调用** `fw_os_*`/`fw_task_*`/`fw_sem_*`/`f_*`/`fw_dev_*`/`rom_task_states`/ROM 临界区，也不用 `lv_group_*` 做交互；零可写全局（`app.ld` 强制 `ASSERT(SIZEOF(.data)==0)` 与 `.bss==0`）。`overlay.c` 原样保留以便 `fw_label`/`fw_rect`/`fw_put_*` 可用（其 `fw_overlay_open/close` 不被调用时由 `--gc-sections` 裁掉）。
+
+### 11.4 离线构建与测试镜像打包（PC 侧已跑通）
+
+本机 rootless 交叉工具链位于 `tools/sysroot/usr/bin/arm-none-eabi-gcc`（14.2.1，`libgcc.a` 在 `tools/sysroot/usr/lib/gcc/arm-none-eabi/14.2.1/`，通过 `-B` 传入）。编译参数与 dbrant 一致（Cortex-M4F 硬浮点、Thumb、`-Os -ffreestanding -fno-pic -ffunction-sections -fdata-sections` 等），链接 `-nostdlib --gc-sections -lgcc`，只编 `aeabi.c`、`libc.c`、`overlay.c`、触屏 `menu.c` 和 app 目录的 `.c`（**绝不全编 `src/*.c`**，避免引入 CPU0 按键服务/worker 等依赖）。`app.ld` 的 `ORIGIN = 0xC19000`、`LENGTH = 0x20000`。
+
+在仓库根目录执行（全程不碰设备）：
+
+```bash
+python3 -I sdk-touch/build_local.py sdk-touch/apps/hello
+python3 -I sdk-touch/pack_test_image.py
+```
+
+实测结果：
+- `app.bin` 仅 **1,648 字节（0x670）**，加载地址 `0xC19000`，`hook_home_create` 在 `0xC19000`（Thumb 调用 `|1`），含 2 个 `FW_MENU_ITEM`（`Build / heap info`、`Hello custom C`，各弹一个带 uptime/heap 信息的模态框和 Close 按钮）。
+- 指令级核验 `app.bin` 所有经函数指针的 `blx`/`bx` 目标：共 29 个固件函数常量（含 GCC 用 `base+addw` 合成的地址），**全部精确命中已验证地址，0 个非预期目标**；2 个菜单项的 `symbol/text` 字符串指针均在 `.text` 内、`open` 指针均为窗口内奇数 Thumb 地址。
+- `pack_test_image.py` 先在原备份上核对全部存储 CRC 与重算值一致（boot `0x759D`、header `0x34DB`、FIRM RAM `0xA9BF`、FIRM `0xC56E`、TONE `0x9177`），再写入 `app.bin` 与 hook（写入前用 `decode_bl` 断言原指令为 `bl 0xd89ae0`），最后 `fix_checksums()`。
+- 打包后全部 CRC 重算一致；与原备份逐字节 diff 并做白名单断言，**差异仅出现在 3 处**：
+  1. app 代码区文件 `[0x19000, 0x19670)`（原字节全 0）；
+  2. hook BL 文件 `[0x17D566, 0x17D56A)`（`0cf0bbfa` → `9bf64bfd`）；
+  3. 分区表中 FIRM 分区的 CRC16 字段文件 **`0xD01C..0xD01E`**（`0xC56E` → `0xF1D9`）。
+  boot CRC（`0x14`）、header CRC（`0x5C`）、FIRM RAM CRC（`0xE01C`）、TONE CRC 均未变。
+- 生成的离线测试镜像 `sdk-touch/test_patched_2M.bin`（2 MiB，sha256 `37d715c01de3edb6eb66f8792e4afc48bf4e97205e95b684bace7a5fd1ebd22c`）仅供 PC 侧复核，不入 git。
+
+### 11.5 上机前必须满足的安全前提（当前仍未做、未获确认）
+
+> **严禁把 `test_patched_2M.bin`（或任何 `fix_checksums()` 整镜像）当作 raw 全片写入物理 flash！**
+> `fix_checksums()` 把 FIRM 分区 CRC16 写进了分区表条目（文件 `0xD01C`），落在红线 3 禁写区 **`0x000000–0x012000`** 内。bootloader 在 `0x820470` 跳 FIRM 的路径只校验/读取 FIRM 头与 RAM 段（本次连 FIRM RAM CRC `0xE01C` 都没变），不查分区表 CRC16，因此整片 raw 写入既违反红线又多写了不必要的引导区字节。未来真上机时，只允许写入严格限定在 **FIRM 区域内**的目标区间（hook `0x17D566` 与 app `0x19000`，均远大于 `0x12000`）。
+
+在发起任何 `write_flash` 之前，必须先逐项完成并获得用户在当前会话的明确文字确认：
+
+1. **Bootloader 启动键实测**：关机后按住候选实体键插 USB，确认 `lsusb` 出现 `301A:2800`（smtlink 刷机模式）并能被 `smtlink_dump init` 正常握手（命令前必须加 `init`）。
+2. **恢复演练准备**：完整读通 bootloader 模式的只读流程，确认恢复命令可用；本机已有 sha256 校验通过的完整 2MB 备份。
+3. **Bootloader 模式备份交叉验证**：在 bootloader 模式再 dump 一份完整 2MB（只读 `read_flash`），与现有卡读模式备份 `backups/20261230-001246/firmware_2M.bin` 比对 **sha256 一致**（排除两种模式读偏移/映射不一致的风险）。
+4. **写入方案复核**：直插 USB 不经过 Hub、稳定供电、先 `unmount`（绝不 mkfs/dd）；用局部 `write_flash` 只写 FIRM 内目标区间并 `check_flash` 校验，确认失败时的断电/恢复路径后再由用户明确确认执行。
 
 ## 参考链接汇总
 
